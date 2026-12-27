@@ -24,6 +24,8 @@ public class GamepadInfo(PlayerIndex playerIndex)
     
     public bool IsConnected => _currentGamePadState.IsConnected;
     
+    public PlayerIndex PlayerIndex => playerIndex;
+    
     public void StartVibration(float strength, TimeSpan duration)
     {
         _vibrationTimeSpan = duration;

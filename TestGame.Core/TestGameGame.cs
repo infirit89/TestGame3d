@@ -1,6 +1,7 @@
 using System;
 using TestGame.Core.Localization;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using ImGuiNET;
 using Microsoft.Xna.Framework;
@@ -9,6 +10,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using TestGame.Core.ImGuiIntegration;
 using TestGame.Core.Input;
+using TestGame.Core.Scene;
 
 namespace TestGame.Core
 {
@@ -29,7 +31,7 @@ namespace TestGame.Core
         private BasicEffect _effect;
         private VertexPositionColor[] _vertices;
         private short[] _indices;
-        private Vector3 _position =  Vector3.Zero;
+        private Transform _transform = new Transform();
         
         /// <summary>
         /// Indicates if the game is running on a mobile platform.
@@ -61,7 +63,8 @@ namespace TestGame.Core
             }
             
             Window.AllowUserResizing = true;
-
+            Window.ClientSizeChanged += OnResize;
+            
             Content.RootDirectory = "Content";
 
             // Configure screen orientations.
@@ -93,7 +96,6 @@ namespace TestGame.Core
             
             ImGuiRenderer = new ImGuiRenderer(this);
             ImGuiRenderer.RebuildFontAtlas();
-
         }
 
         /// <summary>
@@ -113,7 +115,7 @@ namespace TestGame.Core
                 VertexColorEnabled = true,
                 View = Matrix.CreateLookAt(new Vector3(0, 0, 5), Vector3.Zero, Vector3.Up),
                 Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45), GraphicsDevice.Viewport.AspectRatio, 0.1f, 1000f),
-                World = Matrix.CreateTranslation(_position)
+                World = _transform.TransformMatrix
             };
 
             _vertices =
@@ -148,39 +150,43 @@ namespace TestGame.Core
                 soundEffectInstance.Play();
             }
 
+            if (Input.Gamepads[0].LeftStick != Vector2.Zero)
+            {
+                _transform.Position += new Vector3(
+                Input.Gamepads[0].LeftStick.X * 0.01f * gameTime.ElapsedGameTime.Milliseconds,
+                Input.Gamepads[0].LeftStick.Y * 0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f);
+            }
+            
             if (Input.Keyboard.IsKeyDown(Keys.A))
             {
-                _position.X -= 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
+                _transform.Position -= new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
             }
             else if (Input.Keyboard.IsKeyDown(Keys.D))
             {
-                _position.X += 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
+                _transform.Position += new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
             }
             
-            if (Input.Keyboard.IsKeyDown(Keys.W))
+            /*if (Input.Keyboard.IsKeyDown(Keys.W))
             {
-                _position.Y += 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
+                _position.Y += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }
             else if (Input.Keyboard.IsKeyDown(Keys.S))
             {
-                _position.Y -= 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
+                _position.Y -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }
             
             if (Input.Keyboard.IsKeyDown(Keys.Q))
             {
-                _position.Z -= 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
+                _position.Z -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }
             else if (Input.Keyboard.IsKeyDown(Keys.E))
             {
-                _position.Z += 0.01f *  gameTime.ElapsedGameTime.Milliseconds;
-                _effect.World = Matrix.CreateTranslation(_position);
-            }
-
+                _position.Z += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+            }*/
+            
+            _transform.UpdateTransformMatrix();
+            _effect.World = _transform.TransformMatrix;
+            
             base.Update(gameTime);
         }
 
@@ -217,6 +223,12 @@ namespace TestGame.Core
             ImGuiRenderer.AfterLayout();
 
             base.Draw(gameTime);
+        }
+
+        private void OnResize(object? sender, EventArgs e)
+        {
+            _effect.Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45),
+                GraphicsDevice.Viewport.AspectRatio, 0.1f, 1000f);
         }
     }
 }
