@@ -38,6 +38,11 @@ public class Builder : ContentBuilder
 
         // By default, no content will be imported from the Assets folder using the default importer for their file type.
         // Please define your content collection rules here.
+        
+        contentCollection.Include("bat.png");
+        contentCollection.Include("ball.png");
+        contentCollection.Include("hit.wav");
+        contentCollection.Include("Fonts/Score.spritefont");
 
         /* Examples
 
