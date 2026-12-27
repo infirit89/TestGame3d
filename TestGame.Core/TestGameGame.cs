@@ -30,6 +30,8 @@ namespace TestGame.Core
         private SpriteFont _scoreFont;
         private BasicEffect _effect;
         private VertexPositionColor[] _vertices;
+        private Vector3 _cameraLookAt = Vector3.Zero;
+        private Vector3 _cameraPosition = new(0, 0, 5);
         private short[] _indices;
         private Transform _transform = new Transform();
         
@@ -113,23 +115,45 @@ namespace TestGame.Core
             _effect = new BasicEffect(GraphicsDevice)
             {
                 VertexColorEnabled = true,
-                View = Matrix.CreateLookAt(new Vector3(0, 0, 5), Vector3.Zero, Vector3.Up),
+                View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up),
                 Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45), GraphicsDevice.Viewport.AspectRatio, 0.1f, 1000f),
                 World = _transform.TransformMatrix
             };
 
             _vertices =
             [
-                new(new Vector3(0.5f, 0.5f, 0.0f), Color.Red),
-                new(new Vector3(0.5f, -0.5f, 0.0f), Color.Green),
-                new(new Vector3(-0.5f, -0.5f, 0.0f), Color.Blue),
-                new (new Vector3(-0.5f, 0.5f, 0.0f), Color.White),
+                new(new Vector3(0.5f, 0.5f, 0.5f), Color.Red),
+                new(new Vector3(0.5f, -0.5f, 0.5f), Color.Green),
+                new(new Vector3(-0.5f, -0.5f, 0.5f), Color.Blue),
+                new (new Vector3(-0.5f, 0.5f, 0.5f), Color.White),
+                
+                new(new Vector3(-0.5f, -0.5f, -0.5f), Color.Blue),
+                new (new Vector3(-0.5f, 0.5f, -0.5f), Color.White),
+                
+                new(new Vector3(0.5f, 0.5f, -0.5f), Color.Red),
+                new(new Vector3(0.5f, -0.5f, -0.5f), Color.Green),
             ];
 
             _indices =
             [
                 0, 1, 2,
-                2, 3, 0
+                2, 3, 0,
+                
+                3, 2, 4,
+                4, 5, 3,
+                
+                6, 5, 4,
+                4, 7, 6,
+                
+                6, 7, 1,
+                1, 0, 6,
+                
+                6, 0, 3,
+                3, 5, 6,
+                
+                7, 4, 2,
+                2, 1, 7
+                
             ];
             base.LoadContent();
         }
@@ -150,21 +174,31 @@ namespace TestGame.Core
                 soundEffectInstance.Play();
             }
 
-            if (Input.Gamepads[0].LeftStick != Vector2.Zero)
+            /*if (Input.Gamepads[0].LeftStick != Vector2.Zero)
             {
-                _transform.Position += new Vector3(
+                _cameraPosition +=
+                    new Vector3(Input.Gamepads[0].LeftStick * 0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f);
+                _effect.View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up);
+                
+                /*_transform.Position += new Vector3(
                 Input.Gamepads[0].LeftStick.X * 0.01f * gameTime.ElapsedGameTime.Milliseconds,
-                Input.Gamepads[0].LeftStick.Y * 0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f);
+                Input.Gamepads[0].LeftStick.Y * 0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f);#1#
             }
+
+            if (Input.Gamepads[0].RightStick != Vector2.Zero)
+            {
+                _cameraLookAt += new Vector3(Input.Gamepads[0].RightStick * 0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f);
+                _effect.View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up);
+            }*/
             
-            if (Input.Keyboard.IsKeyDown(Keys.A))
+            /*if (Input.Keyboard.IsKeyDown(Keys.A))
             {
                 _transform.Position -= new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
             }
             else if (Input.Keyboard.IsKeyDown(Keys.D))
             {
                 _transform.Position += new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
-            }
+            }*/
             
             /*if (Input.Keyboard.IsKeyDown(Keys.W))
             {
@@ -184,6 +218,8 @@ namespace TestGame.Core
                 _position.Z += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }*/
             
+            _transform.Rotation += new Vector3(0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds);
+            
             _transform.UpdateTransformMatrix();
             _effect.World = _transform.TransformMatrix;
             
@@ -200,12 +236,13 @@ namespace TestGame.Core
         {
             // Clears the screen with the MonoGame orange color before drawing.
             GraphicsDevice.Clear(Color.CornflowerBlue);
+            
+            GraphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
 
             foreach (var pass in _effect.CurrentTechnique.Passes)
             {
                 pass.Apply();
-                GraphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _vertices, 0, _vertices.Length, _indices, 0, 2);
-                /*GraphicsDevice.DrawUserPrimitives(PrimitiveType.TriangleList, _vertices, 0, 2);*/
+                GraphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _vertices, 0, _vertices.Length, _indices, 0, 12);
             }
             
             spriteBatch.Begin();

@@ -54,8 +54,11 @@ public struct Transform
         {
             return;
         }
-        
-        TransformMatrix = Matrix.CreateTranslation(_position) * Matrix.CreateScale(_scale);
+
+        TransformMatrix = Matrix.CreateTranslation(_position) *
+                          Matrix.CreateFromQuaternion(Quaternion.CreateFromYawPitchRoll(
+                              MathHelper.ToRadians(_rotation.Y), MathHelper.ToRadians(_rotation.X),
+                              MathHelper.ToRadians(_rotation.Z))) * Matrix.CreateScale(_scale);
         IsDirty = false;
     }
 }
