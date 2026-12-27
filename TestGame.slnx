@@ -1,0 +1,8 @@
+﻿<Solution>
+  <Folder Name="/Platforms/">
+    <Project Path="TestGame.DesktopVK/TestGame.DesktopVK.csproj" />
+    <Project Path="TestGame.WindowsDX12/TestGame.WindowsDX12.csproj" />
+  </Folder>
+  <Project Path="TestGame.Content/TestGame.Content.csproj" />
+  <Project Path="TestGame.Core/TestGame.Core.csproj" />
+</Solution>
