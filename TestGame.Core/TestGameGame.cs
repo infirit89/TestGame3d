@@ -30,10 +30,10 @@ namespace TestGame.Core
         private SpriteFont _scoreFont;
         private BasicEffect _effect;
         private VertexPositionColor[] _vertices;
-        private Vector3 _cameraLookAt = Vector3.Zero;
-        private Vector3 _cameraPosition = new(0, 0, 5);
+
         private short[] _indices;
         private Transform _transform = new Transform();
+        private EditorCamera _camera;
         
         /// <summary>
         /// Indicates if the game is running on a mobile platform.
@@ -112,11 +112,13 @@ namespace TestGame.Core
             _ballTexture = Content.Load<Texture2D>("ball");
             _scoreFont = Content.Load<SpriteFont>("Fonts/Score");
             
+            _camera = new EditorCamera(new(0, 0, 5), GraphicsDevice.Viewport.AspectRatio);
+            
             _effect = new BasicEffect(GraphicsDevice)
             {
                 VertexColorEnabled = true,
-                View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up),
-                Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45), GraphicsDevice.Viewport.AspectRatio, 0.1f, 1000f),
+                View = _camera.ViewMatrix,
+                Projection = _camera.ProjectionMatrix,
                 World = _transform.TransformMatrix
             };
 
@@ -191,25 +193,34 @@ namespace TestGame.Core
                 _effect.View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up);
             }*/
             
+            _camera.Update(gameTime);
+            _effect.View = _camera.ViewMatrix;
+            
             /*if (Input.Keyboard.IsKeyDown(Keys.A))
             {
-                _transform.Position -= new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
+                _camera._position.X += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+                _camera.UpdateViewMatrix();
+                _effect.View = _camera.ViewMatrix;
             }
             else if (Input.Keyboard.IsKeyDown(Keys.D))
             {
-                _transform.Position += new Vector3(0.01f * gameTime.ElapsedGameTime.Milliseconds, 0.0f, 0.0f);
+                _camera._position.X -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+                _camera.UpdateViewMatrix();
+                _effect.View = _camera.ViewMatrix;
             }*/
             
             /*if (Input.Keyboard.IsKeyDown(Keys.W))
             {
-                _position.Y += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+                _cameraPosition.Y -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+                _effect.View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up);
             }
             else if (Input.Keyboard.IsKeyDown(Keys.S))
             {
-                _position.Y -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
-            }
+                _cameraPosition.Y += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
+                _effect.View = Matrix.CreateLookAt(_cameraPosition, _cameraLookAt, Vector3.Up);
+            }*/
             
-            if (Input.Keyboard.IsKeyDown(Keys.Q))
+            /*if (Input.Keyboard.IsKeyDown(Keys.Q))
             {
                 _position.Z -= 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }
@@ -218,7 +229,7 @@ namespace TestGame.Core
                 _position.Z += 0.01f * gameTime.ElapsedGameTime.Milliseconds;
             }*/
             
-            _transform.Rotation += new Vector3(0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds);
+            /*_transform.Rotation += new Vector3(0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds, 0.1f * gameTime.ElapsedGameTime.Milliseconds);*/
             
             _transform.UpdateTransformMatrix();
             _effect.World = _transform.TransformMatrix;
@@ -264,8 +275,8 @@ namespace TestGame.Core
 
         private void OnResize(object? sender, EventArgs e)
         {
-            _effect.Projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(45),
-                GraphicsDevice.Viewport.AspectRatio, 0.1f, 1000f);
+            _camera.UpdateProjectMatrix(GraphicsDevice.Viewport.AspectRatio);
+            _effect.Projection = _camera.ProjectionMatrix;
         }
     }
 }

@@ -49,7 +49,6 @@ public struct Transform
 
     public void UpdateTransformMatrix()
     {
-        Debug.WriteLineIf(IsDirty, "UpdateTransformMatrix");
         if (!IsDirty)
         {
             return;
